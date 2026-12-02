@@ -196,3 +196,20 @@ footer{border-color:#ded8cc}
 @media(max-width:700px){.mock-shell{padding:0 15px 110px}.mock-intro{margin:24px auto 34px;padding:24px 18px}.mock-metrics div{padding:12px 8px}.mock-top{height:74px}.mock-brand b{font-size:15px}.mock-back{font-size:12px}}
 
 .answer-pending{display:flex;flex-direction:column;gap:7px;margin-top:18px;padding:16px 18px;border:1px dashed #c8b58d;border-left:4px solid #b99a61;border-radius:8px;background:#fbf8f0;color:#5d513b}.answer-pending strong{font-size:15px;color:#80683b}.answer-pending span{font-size:14px;line-height:1.8;color:#746b5a}
+
+
+/* Mathematical notation: shared KaTeX layout for questions, answers and mock exams. */
+.question-markdown{font-size:20px;line-height:2;color:var(--ink)}
+.question-markdown p{white-space:pre-wrap;line-height:2;font-size:inherit;margin:12px 0;color:inherit}
+.question-markdown .katex-display,.mock-question-markdown .katex-display,.mock-review-question .katex-display{overflow-x:auto;overflow-y:hidden;padding:8px 2px;margin:14px 0;-webkit-overflow-scrolling:touch}
+.question-markdown .katex,.mock-question-markdown .katex,.mock-review-question .katex{font-size:1.08em}
+.answer-section .katex-display{max-width:100%}
+.mock-question-markdown{margin:20px 0 26px;font-size:21px;line-height:1.9;font-weight:600;color:#203747}
+.mock-question-markdown p{margin:0;white-space:pre-wrap;line-height:1.9}
+.mock-review-question{font-size:16px;line-height:1.8}
+.mock-review-question p{line-height:1.8;white-space:pre-wrap}
+@media(max-width:700px){
+  .question-markdown{font-size:17px}
+  .mock-question-markdown{font-size:18px}
+  .question-markdown .katex-display,.mock-question-markdown .katex-display,.mock-review-question .katex-display{font-size:.9em}
+}
