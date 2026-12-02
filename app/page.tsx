@@ -195,12 +195,20 @@ type Source = {
 };
 
 function normalizeAnswerMarkdown(value: string) {
-  // Keep display math as block math; inline delimiters remain inline.
+  // Normalize LaTeX delimiters so KaTeX can render inline and display equations.
   return value
-    .replaceAll("\\[", () => "$" + "$")
-    .replaceAll("\\]", () => "$" + "$")
-    .replaceAll("\\(", () => "$")
-    .replaceAll("\\)", () => "$");
+    .replace(/\\\[/g, "$$")
+    .replace(/\\\]/g, "$$")
+    .replace(/\\\(/g, "$")
+    .replace(/\\\)/g, "$");
+}
+
+function MathMarkdown({ value }: { value: string }) {
+  return (
+    <ReactMarkdown remarkPlugins={[remarkGfm, remarkMath]} rehypePlugins={[rehypeKatex]}>
+      {normalizeAnswerMarkdown(value)}
+    </ReactMarkdown>
+  );
 }
 
 function verificationStatusLabel(status: string) {
@@ -379,7 +387,7 @@ export default function Home() {
             return (
               <article className="question" key={q.id}>
                 <small className="question-meta">民國{rocYear(q.year)}年・{q.subject}・{q.port}・第 {q.questionNo} 題</small>
-                <p>{q.question}</p>
+                <div className="question-markdown"><MathMarkdown value={q.question} /></div>
                 {source?.url ? (
                   <div className="source-link">
                     <a href={source.url} target="_blank" rel="noreferrer">查看考選部原卷 PDF ↗</a>
@@ -399,12 +407,12 @@ export default function Home() {
                     <div className="answer-content">
                       <section className="answer-section">
                         <h3>參考擬答</h3>
-                        <ReactMarkdown remarkPlugins={[remarkGfm, remarkMath]} rehypePlugins={[rehypeKatex]}>{normalizeAnswerMarkdown(answer.modelAnswer)}</ReactMarkdown>
+                        <MathMarkdown value={answer.modelAnswer} />
                       </section>
                       {answer.practicalAnalysis ? (
                         <section className="answer-section">
                           <h3>解題分析與作答策略</h3>
-                          <ReactMarkdown remarkPlugins={[remarkGfm, remarkMath]} rehypePlugins={[rehypeKatex]}>{normalizeAnswerMarkdown(answer.practicalAnalysis)}</ReactMarkdown>
+                          <MathMarkdown value={answer.practicalAnalysis} />
                         </section>
                       ) : null}
                       {Array.isArray(answer.keyPoints) && answer.keyPoints.length ? (
@@ -414,11 +422,11 @@ export default function Home() {
                             {answer.keyPoints.map((item, index) => (
                               <li key={index}>
                                 {typeof item === "string" ? (
-                                  <b>{item}</b>
+                                  <MathMarkdown value={item} />
                                 ) : (
                                   <>
-                                    <b>{item.point}</b>
-                                    {item.explanation ? <p>{item.explanation}</p> : null}
+                                    <MathMarkdown value={item.point} />
+                                    {item.explanation ? <MathMarkdown value={item.explanation} /> : null}
                                   </>
                                 )}
                               </li>
@@ -429,13 +437,13 @@ export default function Home() {
                       {Array.isArray(answer.assumptions) && answer.assumptions.length ? (
                         <section className="answer-section">
                           <h3>計算假設</h3>
-                          <ul>{answer.assumptions.map((item, index) => <li key={index}>{item}</li>)}</ul>
+                          <ul>{answer.assumptions.map((item, index) => <li key={index}>{typeof item === "string" ? <MathMarkdown value={item} /> : <MathMarkdown value={item.title || item.supports || ""} />}</li>)}</ul>
                         </section>
                       ) : null}
                       {Array.isArray(answer.limitations) && answer.limitations.length ? (
                         <section className="answer-section">
                           <h3>適用限制與注意事項</h3>
-                          <ul>{answer.limitations.map((item, index) => <li key={index}>{item}</li>)}</ul>
+                          <ul>{answer.limitations.map((item, index) => <li key={index}>{typeof item === "string" ? <MathMarkdown value={item} /> : <MathMarkdown value={item.title || item.supports || ""} />}</li>)}</ul>
                         </section>
                       ) : null}
                       {Array.isArray(answer.references) && answer.references.length ? (
