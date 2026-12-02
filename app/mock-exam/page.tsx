@@ -14,8 +14,8 @@ const years = new Set([1994,1995,1996,1997,1998,2000,2001,2002,2003,2005,2007,20
 function isKaohsiungPort(port:string){return port.split("、").includes("高雄港");}
 function normalizeMath(value:string) {
   return value
-    .replace(/\\\[/g, "$")
-    .replace(/\\\]/g, "$")
+    .replace(/\\\[/g, "$$")
+    .replace(/\\\]/g, "$$")
     .replace(/\\\(/g, "$")
     .replace(/\\\)/g, "$");
 }
