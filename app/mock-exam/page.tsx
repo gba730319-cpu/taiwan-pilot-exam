@@ -2,12 +2,26 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
+import remarkMath from "remark-math";
+import rehypeKatex from "rehype-katex";
 import questionData from "../../data/questions.json";
 
 type Question = { id:string; year:number; subject:string; port:string; question:string; questionNo:number; status?:string };
 type ExamQuestion = Question & { examSubject:string };
 const years = new Set([1994,1995,1996,1997,1998,2000,2001,2002,2003,2005,2007,2009,2011,2013,2015,2017,2019,2021,2023,2025]);
 function isKaohsiungPort(port:string){return port.split("、").includes("高雄港");}
+function normalizeMath(value:string) {
+  return value
+    .replace(/\\\[/g, "$")
+    .replace(/\\\]/g, "$")
+    .replace(/\\\(/g, "$")
+    .replace(/\\\)/g, "$");
+}
+function MathMarkdown({value}:{value:string}) {
+  return <ReactMarkdown remarkPlugins={[remarkGfm,remarkMath]} rehypePlugins={[rehypeKatex]}>{normalizeMath(value)}</ReactMarkdown>;
+}
 const plan = [
   { subject:"航海英文", aliases:["專業英文","實用英文"], count:4 },
   { subject:"航政法規", aliases:["航政法規"], count:4 },
@@ -105,14 +119,14 @@ export default function MockExamPage(){
       {submitted? <section className="mock-result">
         <div className="mock-result-score"><b>{answered}/26</b><span>已填答題數</span></div>
         <h2>本次作答完成</h2><p>申論、計算與繪圖題需要依評分標準人工檢討，因此網站不會用關鍵字或字數假裝替你打分。</p>
-        {grouped.map(g=><div className="mock-review-group" key={g.subject}><h3>{g.subject} <small>{g.questions.filter(q=>(answers[q.id]||"").trim()).length}/{g.count} 題已作答</small></h3>{g.questions.map((q,i)=><article key={q.id}><b>第 {i+1} 題｜民國{q.year-1911}年</b><p>{q.question}</p><div className="mock-own-answer">{answers[q.id]||"本題未作答"}</div><Link href={"/?search="+encodeURIComponent(q.question.slice(0,24))}>回題庫查看參考擬答 ↗</Link></article>)}</div>)}
+        {grouped.map(g=><div className="mock-review-group" key={g.subject}><h3>{g.subject} <small>{g.questions.filter(q=>(answers[q.id]||"").trim()).length}/{g.count} 題已作答</small></h3>{g.questions.map((q,i)=><article key={q.id}><b>第 {i+1} 題｜民國{q.year-1911}年</b><div className="mock-review-question"><MathMarkdown value={q.question} /></div><div className="mock-own-answer">{answers[q.id]||"本題未作答"}</div><Link href={"/?search="+encodeURIComponent(q.question.slice(0,24))}>回題庫查看參考擬答 ↗</Link></article>)}</div>)}
         <button className="mock-primary" onClick={()=>{setStarted(false);setSubmitted(false);setExam([]);setAnswers({});setElapsed(0);setActive(0);}}>重新設定下一份試卷</button>
       </section>: <section className="mock-work">
         <aside className="mock-nav"><h3>試題索引</h3>{grouped.map(g=><div className="mock-nav-group" key={g.subject}><b>{g.subject}</b><div>{g.questions.map(q=>{const n=exam.findIndex(x=>x.id===q.id);return <button key={q.id} className={(active===n?"active ":"")+(answers[q.id]?.trim()?"done":"")} onClick={()=>setActive(n)}>{n+1}</button>;})}</div></div>)}<small>綠色代表已填答</small></aside>
         <div className="mock-paper">
           <div className="mock-qmeta">{current.examSubject}・民國{current.year-1911}年歷屆題目</div>
           <div className="mock-qcount">第 {active+1} / 26 題</div>
-          <h2>{current.question}</h2>
+          <div className="mock-question-markdown"><MathMarkdown value={current.question} /></div>
           <label htmlFor="mock-answer">作答區</label>
           <textarea id="mock-answer" value={answers[current.id]||""} onChange={e=>setAnswers(v=>({...v,[current.id]:e.target.value}))} placeholder="請在此輸入你的完整答案；若需繪圖，可先寫出圖示要點，正式練習時建議另備紙筆。" />
           <div className="mock-paper-actions"><button className="mock-secondary" disabled={active===0} onClick={()=>setActive(v=>v-1)}>上一題</button><button className="mock-secondary" disabled={active===25} onClick={()=>setActive(v=>v+1)}>下一題</button></div>
