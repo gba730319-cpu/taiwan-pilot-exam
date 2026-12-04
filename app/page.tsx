@@ -398,9 +398,24 @@ export default function Home() {
                 )}
                 {answer ? (
                   <details className="answer" onToggle={(event) => {
-                    const isOpen = event.currentTarget.open;
+                    const details = event.currentTarget;
+                    const isOpen = details.open;
+                    const questionCard = details.closest<HTMLElement>(".question");
+                    const questionTopBefore = questionCard?.getBoundingClientRect().top;
                     setExpandedAnswers((prev) => ({ ...prev, [q.id]: isOpen }));
                     setHasOpenAnswer(document.querySelector(".answer[open]") !== null);
+
+                    // Keep the current question anchored while its long answer expands/collapses.
+                    // This prevents Safari's scroll anchoring from jumping past following questions.
+                    if (questionCard && questionTopBefore !== undefined) {
+                      window.requestAnimationFrame(() => {
+                        window.requestAnimationFrame(() => {
+                          const questionTopAfter = questionCard.getBoundingClientRect().top;
+                          const offset = questionTopAfter - questionTopBefore;
+                          if (Math.abs(offset) > 1) window.scrollBy(0, offset);
+                        });
+                      });
+                    }
                   }}>
                     <summary>參考答案（點擊展開／收合）</summary>
                     {expandedAnswers[q.id] ? (
