@@ -256,11 +256,19 @@ export default function Home() {
   const [hasOpenAnswer, setHasOpenAnswer] = useState(false);
   const [expandedAnswers, setExpandedAnswers] = useState<Record<string, boolean>>({});
   const closeOpenAnswers = () => {
-    document.querySelectorAll<HTMLDetailsElement>(".answer[open]").forEach((element) => {
-      element.open = false;
-    });
-    setHasOpenAnswer(false);
+    const firstOpenQuestion = document.querySelector<HTMLElement>(".answer[open]")?.closest<HTMLElement>(".question");
+    const topBefore = firstOpenQuestion?.getBoundingClientRect().top;
+    const scrollBefore = window.scrollY;
     setExpandedAnswers({});
+    setHasOpenAnswer(false);
+    if (firstOpenQuestion && topBefore !== undefined) {
+      window.requestAnimationFrame(() => {
+        window.requestAnimationFrame(() => {
+          const topAfter = firstOpenQuestion.getBoundingClientRect().top;
+          window.scrollTo(0, scrollBefore + topAfter - topBefore);
+        });
+      });
+    }
   };
   const items = (questions as Question[]).filter((q) => officialYears.has(q.year) && matchesPort(q.port, "高雄港"));
   const sources = sourceData as Source[];
@@ -403,27 +411,29 @@ export default function Home() {
                   <div className="source-link missing">原卷來源待補登</div>
                 )}
                 {answer ? (
-                  <details className="answer" onToggle={(event) => {
-                    const details = event.currentTarget;
-                    const isOpen = details.open;
-                    const questionCard = details.closest<HTMLElement>(".question");
-                    const questionTopBefore = questionCard?.getBoundingClientRect().top;
-                    setExpandedAnswers((prev) => ({ ...prev, [q.id]: isOpen }));
-                    setHasOpenAnswer(document.querySelector(".answer[open]") !== null);
-
-                    // Keep the current question anchored while its long answer expands/collapses.
-                    // This prevents Safari's scroll anchoring from jumping past following questions.
-                    if (questionCard && questionTopBefore !== undefined) {
-                      window.requestAnimationFrame(() => {
-                        window.requestAnimationFrame(() => {
-                          const questionTopAfter = questionCard.getBoundingClientRect().top;
-                          const offset = questionTopAfter - questionTopBefore;
-                          if (Math.abs(offset) > 1) window.scrollBy(0, offset);
-                        });
+                  <details className="answer" open={!!expandedAnswers[q.id]}>
+                    <summary onClick={(event) => {
+                      // Prevent native <details> toggling: Safari may apply its own scroll
+                      // anchoring before React removes a long answer, causing skipped questions.
+                      event.preventDefault();
+                      const questionCard = event.currentTarget.closest<HTMLElement>(".question");
+                      const topBefore = questionCard?.getBoundingClientRect().top;
+                      const scrollBefore = window.scrollY;
+                      const willOpen = !expandedAnswers[q.id];
+                      setExpandedAnswers((prev) => {
+                        const next = { ...prev, [q.id]: willOpen };
+                        setHasOpenAnswer(Object.values(next).some(Boolean));
+                        return next;
                       });
-                    }
-                  }}>
-                    <summary>參考答案（點擊展開／收合）</summary>
+                      if (questionCard && topBefore !== undefined) {
+                        window.requestAnimationFrame(() => {
+                          window.requestAnimationFrame(() => {
+                            const topAfter = questionCard.getBoundingClientRect().top;
+                            window.scrollTo(0, scrollBefore + topAfter - topBefore);
+                          });
+                        });
+                      }
+                    }}>參考答案（點擊展開／收合）</summary>
                     {expandedAnswers[q.id] ? (
                     <div className="answer-content">
                       <section className="answer-section">
