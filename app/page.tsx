@@ -198,10 +198,10 @@ function normalizeAnswerMarkdown(value: string) {
   // Normalize LaTeX delimiters and promote standalone Chinese section labels
   // so long answers render as readable headings instead of one dense paragraph.
   const normalized = value
-    .replace(/\\\[/g, "$$")
-    .replace(/\\\]/g, "$$")
-    .replace(/\\\(/g, "$")
-    .replace(/\\\)/g, "$");
+    .split("\\[").join("$$")
+    .split("\\]").join("$$")
+    .split("\\(").join("$")
+    .split("\\)").join("$");
 
   return normalized
     .replace(/^【([^】]+)】$/gm, "### $1")
