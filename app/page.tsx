@@ -195,12 +195,18 @@ type Source = {
 };
 
 function normalizeAnswerMarkdown(value: string) {
-  // Normalize LaTeX delimiters so KaTeX can render inline and display equations.
-  return value
-    .replace(/\\\[/g, "$$")
-    .replace(/\\\]/g, "$$")
-    .replace(/\\\(/g, "$")
-    .replace(/\\\)/g, "$");
+  // Normalize LaTeX delimiters and promote standalone Chinese section labels
+  // so long answers render as readable headings instead of one dense paragraph.
+  const normalized = value
+    .replace(/\\\\\\[/g, "$$")
+    .replace(/\\\\\\]/g, "$$")
+    .replace(/\\\\\\(/g, "$")
+    .replace(/\\\\\\)/g, "$");
+
+  return normalized
+    .replace(/^【([^】]+)】$/gm, "### $1")
+    .replace(/^([一二三四五六七八九十]+、[^：:\\n]{1,28}[：:]?)$/gm, "### $1")
+    .replace(/^(（[一二三四五六七八九十]+）[^：:\\n]{1,28}[：:]?)$/gm, "#### $1");
 }
 
 function MathMarkdown({ value }: { value: string }) {
