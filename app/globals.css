@@ -218,3 +218,8 @@ footer{border-color:#ded8cc}
   .mock-question-markdown{font-size:18px}
   .question-markdown .katex-display,.mock-question-markdown .katex-display,.mock-review-question .katex-display{font-size:.9em}
 }
+
+
+/* Avoid native browser scroll anchoring fighting the controlled answer accordion on mobile Safari. */
+.question,.answer,.answer-content{overflow-anchor:none}
+.answer>summary{touch-action:manipulation}
