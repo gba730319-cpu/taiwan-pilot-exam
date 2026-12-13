@@ -200,6 +200,8 @@ function normalizeAnswerMarkdown(value: string) {
   const normalized = value
     .replace(/\\\[/g, "$$")
     .replace(/\\\]/g, "$$")
+    .replace(/\\\(/g, "$")
+    .replace(/\\\)/g, "$")
     .replace(/^\s*\[\s*$/gm, "$$")
     .replace(/^\s*\]\s*$/gm, "$$");
 
