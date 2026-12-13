@@ -195,13 +195,13 @@ type Source = {
 };
 
 function normalizeAnswerMarkdown(value: string) {
-  // Normalize LaTeX delimiters and promote standalone Chinese section labels
-  // so long answers render as readable headings instead of one dense paragraph.
+  // Accept both standard LaTeX delimiters and legacy standalone [ ... ] blocks.
+  // Several imported answers used square-bracket lines, which remark-math does not parse.
   const normalized = value
-    .split("\\[").join("$$")
-    .split("\\]").join("$$")
-    .split("\\(").join("$")
-    .split("\\)").join("$");
+    .replace(/\\\[/g, "$$")
+    .replace(/\\\]/g, "$$")
+    .replace(/^\s*\[\s*$/gm, "$$")
+    .replace(/^\s*\]\s*$/gm, "$$");
 
   return normalized
     .replace(/^【([^】]+)】$/gm, "### $1")
