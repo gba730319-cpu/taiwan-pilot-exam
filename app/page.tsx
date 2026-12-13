@@ -258,19 +258,8 @@ export default function Home() {
   const [hasOpenAnswer, setHasOpenAnswer] = useState(false);
   const [expandedAnswers, setExpandedAnswers] = useState<Record<string, boolean>>({});
   const closeOpenAnswers = () => {
-    const firstOpenQuestion = document.querySelector<HTMLElement>(".answer[open]")?.closest<HTMLElement>(".question");
-    const topBefore = firstOpenQuestion?.getBoundingClientRect().top;
-    const scrollBefore = window.scrollY;
     setExpandedAnswers({});
     setHasOpenAnswer(false);
-    if (firstOpenQuestion && topBefore !== undefined) {
-      window.requestAnimationFrame(() => {
-        window.requestAnimationFrame(() => {
-          const topAfter = firstOpenQuestion.getBoundingClientRect().top;
-          window.scrollTo(0, scrollBefore + topAfter - topBefore);
-        });
-      });
-    }
   };
   const items = (questions as Question[]).filter((q) => officialYears.has(q.year) && matchesPort(q.port, "高雄港"));
   const sources = sourceData as Source[];
@@ -418,23 +407,12 @@ export default function Home() {
                       // Prevent native <details> toggling: Safari may apply its own scroll
                       // anchoring before React removes a long answer, causing skipped questions.
                       event.preventDefault();
-                      const questionCard = event.currentTarget.closest<HTMLElement>(".question");
-                      const topBefore = questionCard?.getBoundingClientRect().top;
-                      const scrollBefore = window.scrollY;
                       const willOpen = !expandedAnswers[q.id];
                       setExpandedAnswers((prev) => {
                         const next = { ...prev, [q.id]: willOpen };
                         setHasOpenAnswer(Object.values(next).some(Boolean));
                         return next;
                       });
-                      if (questionCard && topBefore !== undefined) {
-                        window.requestAnimationFrame(() => {
-                          window.requestAnimationFrame(() => {
-                            const topAfter = questionCard.getBoundingClientRect().top;
-                            window.scrollTo(0, scrollBefore + topAfter - topBefore);
-                          });
-                        });
-                      }
                     }}>參考答案（點擊展開／收合）</summary>
                     {expandedAnswers[q.id] ? (
                     <div className="answer-content">
